@@ -1,0 +1,10 @@
+[33m6cbfb68[m[33m ([m[1;36mHEAD -> [m[1;32maws-eb[m[33m, [m[1;31morigin/deploy/aws-eb[m[33m)[m App Updates
+[33m48d26cf[m Local Docker compose Updates for ARM64
+[33m0b3f2be[m App Description Update
+[33m5c9472c[m fix(docker): disable torchvision _meta_registrations for CPU-only deployment
+[33m850cd6e[m debug: readelf RPATH check and LD_LIBRARY_PATH torchvision test
+[33mb3e273a[m debug: diagnose torchvision._C missing shared libraries via ldd
+[33m6213a2a[m fix(docker): add libstdc++6 to runtime and verify imports at build time
+[33m7a94bc5[m fix(deps): pin torch<2.7.0 to resolve torchvision::nms CPU registration bug
+[33m8ab6957[m fix(deps): pin docling<2.72.0 to avoid granite_vision AutoProcessor crash
+[33mdc260a9[m fix(docker): use snapshot_download for model pre-cache instead of CrossEncoder init

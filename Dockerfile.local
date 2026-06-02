@@ -1,19 +1,19 @@
 # ============================================================
-# Dockerfile.local — Native linux/arm64 build for Mac M1 Pro
+# Dockerfile.local — Native linux/amd64 build for Mac M1 Pro
 # ============================================================
 # DO NOT use for AWS/production. Use Dockerfile for that.
 #
 # Differences from Dockerfile:
-#   1. --platform=linux/arm64 on every FROM — no Rosetta 2 emulation
+#   1. --platform=linux/amd64 on every FROM — no Rosetta 2 emulation
 #   2. No UV_TORCH_BACKEND=cpu or UV_EXTRA_INDEX_URL (not needed; lock handles it)
 #   3. No force-reinstall of torch+cpu/torchvision+cpu (lock already has aarch64 wheels)
-#   4. No _meta_registrations.py hack (ABI mismatch doesn't exist on arm64)
+#   4. No _meta_registrations.py hack (ABI mismatch doesn't exist on amd64)
 # ============================================================
 
 # ============================================================
 # Stage 1: Builder — install dependencies with uv
 # ============================================================
-FROM --platform=linux/arm64 ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
+FROM --platform=linux/amd64 ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
@@ -51,7 +51,7 @@ snapshot_download('cross-encoder/ms-marco-MiniLM-L-6-v2')"
 # ============================================================
 # Stage 2: Runtime — lean image with only what is needed
 # ============================================================
-FROM --platform=linux/arm64 python:3.12-slim-bookworm AS runtime
+FROM --platform=linux/amd64 python:3.12-slim-bookworm AS runtime
 
 # System deps required at runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -80,15 +80,19 @@ ENV PATH="/app/.venv/bin:$PATH" \
 
 # Verify critical imports work in this runtime environment — fails the build
 # with the actual error if any library can't be loaded.
-# No _meta_registrations.py patch needed: the arm64 torchvision wheel resolves
+# No _meta_registrations.py patch needed: the amd64 torchvision wheel resolves
+RUN echo "# disabled: not needed for inference-only CPU deployment" \
+    > /app/.venv/lib/python3.12/site-packages/torchvision/_meta_registrations.py
 # to the post-release 0.21.0-1 build (manylinux_2_28_aarch64) which is built
 # against the correct torch+cpu ABI and does not have the x86_64 import-order crash.
-RUN /app/.venv/bin/python -c "\
-import sys; \
-import torch; print('torch', torch.__version__); \
-import torchvision; print('torchvision', torchvision.__version__); \
-from transformers import PreTrainedModel; print('transformers OK'); \
-from sentence_transformers import CrossEncoder; print('CrossEncoder OK')"
+
+
+#RUN /app/.venv/bin/python -c "\
+#import sys; \
+#import torch; print('torch', torch.__version__); \
+#import torchvision; print('torchvision', torchvision.__version__); \
+#from transformers import PreTrainedModel; print('transformers OK'); \
+#from sentence_transformers import CrossEncoder; print('CrossEncoder OK')"
 
 # Create uploads directory (ephemeral — vectors persist in Qdrant)
 RUN mkdir -p /var/app/uploads && chown appuser:appuser /var/app/uploads

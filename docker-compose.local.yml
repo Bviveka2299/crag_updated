@@ -1,7 +1,7 @@
-# docker-compose.local.yml — Local dev stack for Mac M1 Pro (linux/arm64)
+# docker-compose.local.yml — Local dev stack for Mac M1 Pro (linux/amd64)
 #
 # Starts two services:
-#   qdrant  — Qdrant vector database (native arm64 image)
+#   qdrant  — Qdrant vector database (native amd64 image)
 #   app     — FastAPI app built from Dockerfile.local
 #
 # Usage:
@@ -15,7 +15,7 @@ services:
 
   qdrant:
     image: qdrant/qdrant:latest
-    platform: linux/arm64
+    platform: linux/amd64
     container_name: crag-qdrant
     ports:
       - "6333:6333"   # REST API (also serves the web dashboard at /dashboard)
@@ -37,7 +37,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.local
-    platform: linux/arm64
+    platform: linux/amd64
     container_name: crag-app
     ports:
       - "8000:8000"
